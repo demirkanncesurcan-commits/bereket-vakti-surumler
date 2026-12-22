@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Namaz arkadaşım · Bereket Vakti</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f6eeee;color:#422f3e;font:17px/1.5 system-ui}main{width:min(91vw,380px);padding:28px;border:1px solid #ead8db;border-radius:24px;background:#fffaf6}h1{margin:4px 0;font:700 32px Georgia,serif}small{color:#854660}a,button{display:block;width:100%;text-align:center;border:0;border-radius:16px;background:#83415e;color:white;padding:14px;font:600 16px system-ui;text-decoration:none}textarea{width:100%;min-height:72px;margin:8px 0;font:inherit}#alternate{background:transparent;color:#75364e}[hidden]{display:none!important}</style></head>
+<body><main><small>Bereket Vakti</small><h1>Namaz arkadaşım</h1>
+<p id="hint">WhatsApp’tan gelen davet bağlantısını buraya yapıştır.</p>
+<form id="entry"><label for="link">Davet bağlantısı</label><textarea id="link" autocomplete="off" spellcheck="false"></textarea><button>Davetimi aç</button></form>
+<a id="open" hidden>Bereket Vakti’nde aç</a><a id="alternate" hidden>Diğer açma seçeneği</a>
+</main><script>
+const get=id=>document.getElementById(id);
+const uuid="[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const valid=new RegExp("^("+uuid+")/("+uuid+uuid+")$");
+function showInvite(value){
+ if(!valid.test(value))return false;
+ get("open").href="intent://invite/"+value+"#Intent;scheme=bereket-pair;package=com.nexacraft.mihrap;end";
+ get("alternate").href="bereket-pair://invite/"+value;
+ get("entry").hidden=true;get("open").hidden=false;get("alternate").hidden=false;
+ get("hint").textContent="Arkadaşına katılmak için Bereket Vakti’yi aç. Tarayıcı izin vermezse uygulamada Arkadaşım → Davet bağlantısını yapıştır seçeneğini kullan.";
+ return true;
+}
+function readInvite(text){
+ for(const match of text.matchAll(/https:\/\/[^\s]+/g)){
+  try{const u=new URL(match[0]);
+   const known=(["bereket-vakti-arkadas.pages.dev","bereket-vakti-eslesme.pair-service.workers.dev"].includes(u.origin.slice(8))&&u.pathname==="/invite")||
+    (u.origin==="https://demirkanncesurcan-commits.github.io"&&u.pathname==="/bereket-vakti-surumler/");
+   if(known&&showInvite(u.hash.slice(1)))return true;
+  }catch{}
+ }
+ return false;
+}
+get("entry").onsubmit=e=>{e.preventDefault();if(!readInvite(get("link").value))get("hint").textContent="Bağlantı eksik. WhatsApp’taki davet bağlantısının tamamını kopyala.";};
+showInvite(location.hash.slice(1));
+</script></body></html>
